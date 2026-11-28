@@ -6,20 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('tables', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('cafe_id')->constrained()->cascadeOnDelete();
+            $table->string('nomor_meja');
+            $table->string('qr_token', 64)->unique();
+            $table->boolean('aktif')->default(true);
             $table->timestamps();
+
+            $table->unique(['cafe_id', 'nomor_meja']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('tables');
