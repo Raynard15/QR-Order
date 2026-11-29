@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
         $cafe = Cafe::first();
 
         $akun = [
-            ['Owner Demo', 'owner@demo.test', UserRole::Owner],
+            ['Owner Demo', 'owner@demo.testgit switch -c backup-tahap3', UserRole::Owner],
             ['Kasir Demo', 'kasir@demo.test', UserRole::Kasir],
             ['Dapur Demo', 'dapur@demo.test', UserRole::Dapur],
         ];
