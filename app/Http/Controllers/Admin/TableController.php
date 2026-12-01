@@ -3,63 +3,110 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Table;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class TableController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $tables = Table::withCount('orders')->orderBy('id')->get();
+
+        return view('admin.tables.index', compact('tables'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('admin.tables.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $data = $this->validated($request);
+        $data['qr_token'] = Str::random(32);
+
+        Table::create($data);
+
+        return redirect()->route('admin.tables.index')
+            ->with('success', 'Meja berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Table $table)
     {
-        //
+        return view('admin.tables.edit', compact('table'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Table $table)
     {
-        //
+        $table->update($this->validated($request, $table));
+
+        return redirect()->route('admin.tables.index')
+            ->with('success', 'Meja berhasil diperbarui.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Table $table)
     {
-        //
+        if ($table->orders()->exists()) {
+            return back()->with('error', 'Meja sudah punya riwayat pesanan. Nonaktifkan saja, jangan dihapus.');
+        }
+
+        $table->delete();
+
+        return redirect()->route('admin.tables.index')
+            ->with('success', 'Meja berhasil dihapus.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function regenerate(Table $table)
     {
-        //
+        $table->update(['qr_token' => Str::random(32)]);
+
+        return back()->with('success', "QR meja {$table->nomor_meja} dibuat ulang. QR lama yang sudah tercetak tidak berlaku lagi.");
+    }
+
+    public function qr(Table $table)
+    {
+        return view('admin.tables.qr', ['items' => $this->buildQr(collect([$table]))]);
+    }
+
+    public function printAll()
+    {
+        $tables = Table::where('aktif', true)->orderBy('id')->get();
+
+        return view('admin.tables.qr', ['items' => $this->buildQr($tables)]);
+    }
+
+    private function buildQr($tables)
+    {
+        $cafe = auth()->user()->cafe;
+
+        return $tables->map(function (Table $table) use ($cafe) {
+            $url = url('/m/'.$cafe->slug).'?t='.$table->qr_token;
+
+            return [
+                'cafe' => $cafe->nama,
+                'meja' => $table->nomor_meja,
+                'url' => $url,
+                'svg' => QrCode::format('svg')->size(220)->margin(1)->generate($url),
+            ];
+        });
+    }
+
+    private function validated(Request $request, ?Table $table = null): array
+    {
+        $data = $request->validate([
+            'nomor_meja' => [
+                'required', 'string', 'max:20',
+                Rule::unique('tables', 'nomor_meja')
+                    ->where('cafe_id', $request->user()->cafe_id)
+                    ->ignore($table?->id),
+            ],
+        ]);
+
+        $data['aktif'] = $request->boolean('aktif');
+
+        return $data;
     }
 }

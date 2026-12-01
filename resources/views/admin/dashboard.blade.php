@@ -1,13 +1,22 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Dashboard Owner</h2>
-    </x-slot>
+<x-admin-layout>
+    <x-slot name="header">Dashboard</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 text-gray-900">
-                Halo, {{ auth()->user()->name }}. Kafe: {{ auth()->user()->cafe->nama }}.
-            </div>
+    <p class="mb-6 text-gray-600">
+        Halo, {{ auth()->user()->name }}. Kafe: <strong>{{ auth()->user()->cafe->nama }}</strong>.
+    </p>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-lg bg-white p-5 shadow-sm">
+            <div class="text-sm text-gray-500">Kategori</div>
+            <div class="mt-1 text-3xl font-bold">{{ $totalKategori }}</div>
+        </div>
+        <div class="rounded-lg bg-white p-5 shadow-sm">
+            <div class="text-sm text-gray-500">Menu</div>
+            <div class="mt-1 text-3xl font-bold">{{ $totalMenu }}</div>
+        </div>
+        <div class="rounded-lg bg-white p-5 shadow-sm">
+            <div class="text-sm text-gray-500">Meja</div>
+            <div class="mt-1 text-3xl font-bold">{{ $totalMeja }}</div>
         </div>
     </div>
-</x-app-layout>
+</x-admin-layout>
