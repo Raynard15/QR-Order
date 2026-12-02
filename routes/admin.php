@@ -44,3 +44,22 @@ Route::middleware(['auth', 'cafe.active', 'role:owner,dapur'])
     ->group(function () {
         Route::get('/', [KitchenOrderController::class, 'index'])->name('index');
     });
+
+// Kasir (owner juga boleh)
+Route::middleware(['auth', 'cafe.active', 'role:owner,kasir'])
+    ->prefix('kasir')->name('cashier.')
+    ->group(function () {
+        Route::get('/', [CashierOrderController::class, 'index'])->name('index');
+        Route::get('/poll', [CashierOrderController::class, 'poll'])->name('poll');
+        Route::patch('/orders/{order}/status', [CashierOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::patch('/orders/{order}/pay-cash', [CashierOrderController::class, 'markCashPaid'])->name('orders.pay-cash');
+    });
+
+// Dapur (owner juga boleh)
+Route::middleware(['auth', 'cafe.active', 'role:owner,dapur'])
+    ->prefix('dapur')->name('kitchen.')
+    ->group(function () {
+        Route::get('/', [KitchenOrderController::class, 'index'])->name('index');
+        Route::get('/poll', [KitchenOrderController::class, 'poll'])->name('poll');
+        Route::patch('/orders/{order}/status', [KitchenOrderController::class, 'updateStatus'])->name('orders.status');
+    });
